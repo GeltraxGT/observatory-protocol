@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatory Protocol — telescope queue scheduling simulation</title>
+<meta name="description" content="In-browser simulation of scarce telescope-time scheduling: classical vs FIFO vs priority vs condition-matched queue scheduling under seeing, weather and target-of-opportunity interrupts.">
+<style>
+  :root{
+    --ink:#0b1020; --panel:#121a2e; --panel-2:#0e1526; --line:#2a3654;
+    --text:#ece5d3; --muted:#a9b2c8; --amber:#e8b34b; --amber-ink:#241a05;
+    --good:#7fc97f; --bad:#e07a5f; --focus:#ffd97a;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.45}
+  a{color:var(--amber)}
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+  header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+  .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 6px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(1.9rem,4.5vw,3rem);margin:0 0 8px;line-height:1.1}
+  .lede{color:var(--muted);max-width:72ch;margin:0}
+  .sim-label{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--amber);border-radius:999px;
+    color:var(--amber);font-family:var(--mono);font-size:.8rem}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .controls .group{display:flex;flex-direction:column;gap:6px}
+  .controls label,.controls .group-label{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted)}
+  .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{background:var(--panel-2);color:var(--muted);border:0;border-right:1px solid var(--line);
+    padding:8px 13px;font-family:var(--mono);font-size:.88rem}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);font-weight:700}
+  .btn{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+  .btn:hover{border-color:var(--amber)}
+  .btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber);font-weight:700}
+  .btn.too{border-color:var(--bad);color:#f2b8a6;font-weight:700}
+  .btn.too:hover{background:#2a1712}
+  select,input[type="number"]{background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px}
+  input[type="number"]{width:90px}
+  .layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .stage{position:relative;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  canvas{display:block;width:100%;height:auto}
+  .loading{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+    background:var(--panel-2);color:var(--muted);font-family:var(--mono);text-align:center;padding:20px}
+  .loading[hidden]{display:none}
+  .loading .spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--amber);
+    animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 16px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:.92rem;background:var(--panel)}
+  .readout b{color:var(--amber);font-weight:600}
+  .readout .closed{color:var(--bad);font-weight:700}
+  .readout .open{color:var(--good);font-weight:700}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .panel h2{font-family:var(--serif);font-weight:500;font-size:1.25rem;margin:0 0 10px}
+  .counters{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+  .counters div{border-top:1px solid var(--line);padding-top:8px}
+  .counters dt{color:var(--muted);font-size:.82rem}
+  .counters dd{margin:2px 0 0;font-family:var(--mono);font-size:1.35rem;color:var(--amber)}
+  .status{font-family:var(--mono);font-size:.9rem;color:var(--text);background:var(--panel-2);
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:3.2em}
+  .queue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+  .queue li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel-2);font-size:.88rem}
+  .queue li.current{border-color:var(--amber)}
+  .queue li.done{opacity:.45}
+  .queue .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .queue .target{font-weight:700}
+  .queue .meta{color:var(--muted);font-family:var(--mono);font-size:.78rem}
+  .badge{font-family:var(--mono);font-size:.7rem;border:1px solid var(--bad);color:#f2b8a6;
+    border-radius:999px;padding:1px 7px;vertical-align:2px}
+  .badge.now{border-color:var(--amber);color:var(--amber)}
+  .bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--amber)}
+  .log{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.82rem;color:var(--muted);
+    display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto}
+  .log li b{color:var(--text);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+  td .yieldbar{display:block;height:6px;background:var(--amber);border-radius:3px;margin-top:4px;min-width:2px}
+  tr.active td{color:var(--amber)}
+  .note{color:var(--muted);font-size:.9rem}
+  .keys{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel-2);color:var(--text)}
+  footer{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;color:var(--muted);font-size:.9rem}
+  @media (prefers-reduced-motion: reduce){
+    .loading .spin{animation:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Scarce instrument scheduling</p>
+    <h1>Observatory Protocol</h1>
+    <p class="lede">One telescope, far more proposals than clear sky. Watch four ways of
+      allocating 15-minute observing blocks compete against the same seeing, the same
+      clouds, and the occasional target of opportunity that cannot wait.</p>
+    <span class="sim-label">In-browser simulation — every number below is computed live on this page, nothing is measured from a real telescope</span>
+  </header>
+
+  <section class="controls" aria-label="Simulation controls">
+    <div class="group">
+      <span class="group-label" id="sched-label">Scheduler</span>
+      <div class="seg" role="group" aria-labelledby="sched-label" id="scheduler-toggle">
+        <button type="button" data-scheduler="classical" aria-pressed="false">classical</button>
+        <button type="button" data-scheduler="fifo" aria-pressed="false">fifo</button>
+        <button type="button" data-scheduler="priority" aria-pressed="false">priority</button>
+        <button type="button" data-scheduler="observatory" aria-pressed="true">observatory</button>
+      </div>
+    </div>
+    <div class="group">
+      <label for="scenario">Weather scenario</label>
+      <select id="scenario">
+        <option value="clear">clear</option>
+        <option value="variable" selected>variable</option>
+        <option value="stormy">stormy</option>
+        <option value="too_heavy">too_heavy</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="seed">Seed</label>
+      <input type="number" id="seed" value="42" min="1" max="999999">
+    </div>
+    <div class="group">
+      <span class="group-label">Run</span>
+      <div>
+        <button type="button" class="btn primary" id="play">Pause</button>
+        <button type="button" class="btn" id="step">Step one block</button>
+        <button type="button" class="btn" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="group">
+      <label for="speed">Speed</label>
+      <select id="speed">
+        <option value="1400">slow</option>
+        <option value="700" selected>normal</option>
+        <option value="250">fast</option>
+      </select>
+    </div>
+    <div class="group">
+      <span class="group-label">Interrupt</span>
+      <button type="button" class="btn too" id="too">Trigger ToO interrupt</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div>
+      <div class="stage">
+        <canvas id="sky" width="880" height="520" role="img"
+          aria-label="Canvas of a telescope dome under a night sky. Stars blur and dim as seeing worsens, clouds drift across, and the dome slit closes when weather shuts the observatory.">
+          A telescope dome under a night sky. Your browser does not support canvas;
+          the readouts and counters beside it carry the same simulation state in words.
+        </canvas>
+        <div class="loading" id="loading" role="status">
+          <div class="spin" aria-hidden="true"></div>
+          <p>Opening the dome… loading the in-browser simulation.</p>
+          <noscript><p>This demo needs JavaScript; the simulation runs entirely in your browser.</p></noscript>
+        </div>
+        <div class="readout" aria-live="polite">
+          <span>Night <b id="ro-night">1</b> · block <b id="ro-block">0</b>/40</span>
+          <span>Seeing <b id="ro-seeing">—</b> arcsec</span>
+          <span>Cloud <b id="ro-cloud">—</b></span>
+          <span>Dome <span id="ro-dome" class="open">open</span></span>
+          <span>Now observing <b id="ro-now">—</b></span>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-top:16px" aria-labelledby="compare-h">
+        <h2 id="compare-h">Fair comparison — same queue, same weather</h2>
+        <p class="note">All four schedulers replayed in-browser over 10 nights × 40 blocks
+          with identical proposals and identical weather for the chosen seed and scenario.
+          Only the allocation rule changes. Recomputed whenever the seed or scenario changes.</p>
+        <table>
+          <thead>
+            <tr><th>Scheduler</th><th>Science yield</th><th>Completed</th>
+              <th>Weather-lost blocks</th><th>Excellent seeing wasted</th><th>ToO latency (blocks)</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" aria-labelledby="counters-h">
+        <h2 id="counters-h">Counters</h2>
+        <dl class="counters">
+          <div><dt>Science yield</dt><dd id="c-yield">0.0</dd></div>
+          <div><dt>Completed proposals</dt><dd id="c-completed">0</dd></div>
+          <div><dt>Weather-lost blocks</dt><dd id="c-weather">0</dd></div>
+          <div><dt>Observed blocks</dt><dd id="c-observed">0</dd></div>
+          <div><dt>Idle / condition-lost blocks</dt><dd id="c-idle">0</dd></div>
+          <div><dt>Excellent seeing wasted</dt><dd id="c-wasted">0</dd></div>
+        </dl>
+        <p class="status" id="status" aria-live="polite">Simulation loading…</p>
+      </section>
+
+      <section class="panel" aria-labelledby="queue-h">
+        <h2 id="queue-h">Target queue</h2>
+        <ul class="queue" id="queue"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="log-h">
+        <h2 id="log-h">Observing log</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="rules-h">
+    <h2 id="rules-h">The rules being simulated</h2>
+    <ul class="note">
+      <li><b>classical</b> — a fixed roster is pre-assigned block by block. If the assigned
+        target needs better seeing than the sky offers, that block is lost; no substitution.
+        A closed dome burns the allocation too.</li>
+      <li><b>fifo</b> — the queue head observes whenever the dome is open, whatever the seeing.</li>
+      <li><b>priority</b> — strict priority (1 is highest), then arrival; seeing match ignored.</li>
+      <li><b>observatory</b> — condition-matched queue: scored by science value, priority,
+        seeing fit (excellent seeing ≤ 0.8″ is not burned on lax targets that accept ≥ 1.8″,
+        and strict targets are not wasted in poor seeing when a lax target fits), and deadline
+        urgency. A target of opportunity (ToO) preempts; the interrupted proposal keeps its
+        progress and resumes later.</li>
+      <li>Science yield accrues per observed block as
+        <span class="keys">science_value / blocks × quality</span>, where quality is 1.0 when
+        seeing ≤ the proposal's maximum, else <span class="keys">max(0.15, (max_seeing / seeing)²)</span>.</li>
+      <li>Weather is a seeded Markov-ish walk of seeing and cloud; heavy cloud closes the dome.
+        Identical proposals and weather face every scheduler for a given seed and scenario.</li>
+    </ul>
+    <p class="keys">Keyboard: <kbd>Space</kbd> play/pause · <kbd>.</kbd> step one block ·
+      <kbd>T</kbd> ToO interrupt · <kbd>1</kbd>–<kbd>4</kbd> switch scheduler ·
+      <kbd>R</kbd> reset. Animation honours <kbd>prefers-reduced-motion</kbd>:
+      stars stop twinkling and clouds stop drifting.</p>
+  </section>
+
+  <footer>
+    <p>Observatory Protocol is a simulation of scheduling policy, not an observatory.
+      Proposal names, targets and weather are generated in your browser from the seed above.</p>
+  </footer>
+</div>
+<script src="observatory.js"></script>
+</body>
+</html>
