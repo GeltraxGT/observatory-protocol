@@ -1,0 +1,340 @@
+{
+  "simulation": true,
+  "generated_by": "bench/bench.py via observatory.core.simulate",
+  "seeds": [
+    1,
+    7,
+    13,
+    42,
+    99,
+    123
+  ],
+  "nights": 10,
+  "blocks_per_night": 40,
+  "schedulers": [
+    "classical",
+    "fifo",
+    "priority",
+    "observatory"
+  ],
+  "scenarios": [
+    "clear",
+    "variable",
+    "stormy",
+    "too_heavy"
+  ],
+  "results": {
+    "clear": {
+      "classical": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 369.6666666666667,
+          "weather_lost_blocks": 5.166666666666667,
+          "idle_blocks": 25.166666666666668,
+          "proposals": 71.0,
+          "completed": 41.166666666666664,
+          "completion_rate": 0.5798122065727699,
+          "science_yield": 3952.135900333333,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.8148936666666667,
+          "excellent_seeing_wasted_blocks": 27.166666666666668,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "fifo": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 394.8333333333333,
+          "weather_lost_blocks": 5.166666666666667,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 48.666666666666664,
+          "completion_rate": 0.6854460093896714,
+          "science_yield": 3526.6809641666664,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.810744,
+          "excellent_seeing_wasted_blocks": 37.166666666666664,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "priority": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 394.8333333333333,
+          "weather_lost_blocks": 5.166666666666667,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 52.0,
+          "completion_rate": 0.732394366197183,
+          "science_yield": 4623.624267833334,
+          "too_total": 5.0,
+          "too_completed": 4.0,
+          "fairness_jain": 0.8305888333333332,
+          "excellent_seeing_wasted_blocks": 21.666666666666668,
+          "too_mean_latency_blocks": 3.3222221666666667,
+          "too_mean_latency_blocks_runs": 6
+        }
+      },
+      "observatory": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 394.8333333333333,
+          "weather_lost_blocks": 5.166666666666667,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 54.166666666666664,
+          "completion_rate": 0.7629107981220656,
+          "science_yield": 5073.180959333334,
+          "too_total": 5.0,
+          "too_completed": 5.0,
+          "fairness_jain": 0.8520516666666667,
+          "excellent_seeing_wasted_blocks": 14.0,
+          "too_mean_latency_blocks": 0.03333333333333333,
+          "too_mean_latency_blocks_runs": 6
+        }
+      }
+    },
+    "variable": {
+      "classical": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 254.0,
+          "weather_lost_blocks": 51.833333333333336,
+          "idle_blocks": 94.16666666666667,
+          "proposals": 71.0,
+          "completed": 18.5,
+          "completion_rate": 0.2605633802816901,
+          "science_yield": 2409.2605068333332,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.7498423333333334,
+          "excellent_seeing_wasted_blocks": 9.833333333333334,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "fifo": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 348.1666666666667,
+          "weather_lost_blocks": 51.833333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 43.166666666666664,
+          "completion_rate": 0.607981220657277,
+          "science_yield": 2420.9548491666665,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.7597025,
+          "excellent_seeing_wasted_blocks": 9.166666666666666,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "priority": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 348.1666666666667,
+          "weather_lost_blocks": 51.833333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 44.333333333333336,
+          "completion_rate": 0.6244131455399061,
+          "science_yield": 3032.3143091666666,
+          "too_total": 5.0,
+          "too_completed": 3.8333333333333335,
+          "fairness_jain": 0.7787051666666667,
+          "excellent_seeing_wasted_blocks": 10.833333333333334,
+          "too_mean_latency_blocks": 3.6333333333333333,
+          "too_mean_latency_blocks_runs": 6
+        }
+      },
+      "observatory": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 348.1666666666667,
+          "weather_lost_blocks": 51.833333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 47.666666666666664,
+          "completion_rate": 0.6713615023474179,
+          "science_yield": 3940.1007649999997,
+          "too_total": 5.0,
+          "too_completed": 5.0,
+          "fairness_jain": 0.8529185,
+          "excellent_seeing_wasted_blocks": 0.5,
+          "too_mean_latency_blocks": 0.16666666666666666,
+          "too_mean_latency_blocks_runs": 6
+        }
+      }
+    },
+    "stormy": {
+      "classical": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 134.33333333333334,
+          "weather_lost_blocks": 186.5,
+          "idle_blocks": 79.16666666666667,
+          "proposals": 71.0,
+          "completed": 4.0,
+          "completion_rate": 0.056338028169014086,
+          "science_yield": 1259.7342636666667,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.7336545,
+          "excellent_seeing_wasted_blocks": 6.333333333333333,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "fifo": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 213.5,
+          "weather_lost_blocks": 186.5,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 27.166666666666668,
+          "completion_rate": 0.3826291079812207,
+          "science_yield": 1348.1359015,
+          "too_total": 5.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.6854558333333333,
+          "excellent_seeing_wasted_blocks": 5.833333333333333,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "priority": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 213.5,
+          "weather_lost_blocks": 186.5,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 27.333333333333332,
+          "completion_rate": 0.38497652582159625,
+          "science_yield": 1782.147204,
+          "too_total": 5.0,
+          "too_completed": 1.3333333333333333,
+          "fairness_jain": 0.7095143333333334,
+          "excellent_seeing_wasted_blocks": 6.166666666666667,
+          "too_mean_latency_blocks": 7.5,
+          "too_mean_latency_blocks_runs": 4
+        }
+      },
+      "observatory": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 213.5,
+          "weather_lost_blocks": 186.5,
+          "idle_blocks": 0.0,
+          "proposals": 71.0,
+          "completed": 32.166666666666664,
+          "completion_rate": 0.45305164319248825,
+          "science_yield": 2877.4353701666664,
+          "too_total": 5.0,
+          "too_completed": 5.0,
+          "fairness_jain": 0.8804225,
+          "excellent_seeing_wasted_blocks": 0.16666666666666666,
+          "too_mean_latency_blocks": 3.1333333333333333,
+          "too_mean_latency_blocks_runs": 6
+        }
+      }
+    },
+    "too_heavy": {
+      "classical": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 264.1666666666667,
+          "weather_lost_blocks": 44.333333333333336,
+          "idle_blocks": 91.5,
+          "proposals": 86.0,
+          "completed": 20.333333333333332,
+          "completion_rate": 0.23643410852713176,
+          "science_yield": 2396.5877425,
+          "too_total": 20.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.7871670000000001,
+          "excellent_seeing_wasted_blocks": 15.333333333333334,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "fifo": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 355.6666666666667,
+          "weather_lost_blocks": 44.333333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 86.0,
+          "completed": 46.166666666666664,
+          "completion_rate": 0.5368217054263565,
+          "science_yield": 2566.7352035,
+          "too_total": 20.0,
+          "too_completed": 0.0,
+          "fairness_jain": 0.7854033333333333,
+          "excellent_seeing_wasted_blocks": 20.0,
+          "too_mean_latency_blocks": null,
+          "too_mean_latency_blocks_runs": 0
+        }
+      },
+      "priority": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 355.6666666666667,
+          "weather_lost_blocks": 44.333333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 86.0,
+          "completed": 55.833333333333336,
+          "completion_rate": 0.6492248062015503,
+          "science_yield": 4359.925552333333,
+          "too_total": 20.0,
+          "too_completed": 16.666666666666668,
+          "fairness_jain": 0.8048591666666667,
+          "excellent_seeing_wasted_blocks": 15.166666666666666,
+          "too_mean_latency_blocks": 3.7138695,
+          "too_mean_latency_blocks_runs": 6
+        }
+      },
+      "observatory": {
+        "runs": 6,
+        "means": {
+          "total_blocks": 400.0,
+          "observed_blocks": 355.6666666666667,
+          "weather_lost_blocks": 44.333333333333336,
+          "idle_blocks": 0.0,
+          "proposals": 86.0,
+          "completed": 60.0,
+          "completion_rate": 0.6976744186046512,
+          "science_yield": 5459.869079666667,
+          "too_total": 20.0,
+          "too_completed": 20.0,
+          "fairness_jain": 0.8769225,
+          "excellent_seeing_wasted_blocks": 1.0,
+          "too_mean_latency_blocks": 0.5,
+          "too_mean_latency_blocks_runs": 6
+        }
+      }
+    }
+  }
+}
